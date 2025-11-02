@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aliento de Vida · Meditación guiada</title>
+<link rel="icon" href="./assets/favicon.svg">
+<meta name="theme-color" content="#10b981">
+<style>
+  :root{
+    --mint:#10b981; --mint-200:#a7f3d0; --bg:#f7fdfb; --fg:#0f172a; --muted:#64748b;
+    --card:#ffffff;
+    --shadow: 12px 12px 24px #d4efe6, -12px -12px 24px #ffffff;
+    --shadow-inset: inset 8px 8px 16px #d7efe7, inset -8px -8px 16px #ffffff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial}
+  .container{max-width:920px;margin:0 auto;padding:24px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  h1{font-size:clamp(22px,3.4vw,32px);margin:0;letter-spacing:.3px;color:#064e3b}
+  .pill{display:inline-flex;gap:10px;flex-wrap:wrap}
+  .pill button{
+    appearance:none;border:0;border-radius:999px;padding:12px 16px;cursor:pointer;
+    background: var(--card);
+    box-shadow: var(--shadow);
+    color:#064e3b;font-weight:800;
+  }
+  .pill button:active{ box-shadow: var(--shadow-inset); }
+  .card{background: var(--card);border-radius:24px;padding:18px;box-shadow: var(--shadow);}
+  .grid{display:grid;grid-template-columns:1fr;gap:16px}
+  @media(min-width:740px){ .grid{grid-template-columns:1.2fr .8fr} }
+  .muted{color:var(--muted)}
+  .tiny{font-size:12px}
+  .timer{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  .circle{
+    width:120px;height:120px;border-radius:50%;
+    background: var(--card);
+    box-shadow: var(--shadow);
+    display:grid;place-items:center;position:relative;flex:0 0 auto;
+  }
+  .circle .ring{position:absolute;inset:10px;border-radius:50%;background: radial-gradient(circle at 50% 50%, rgba(16,185,129,.18), transparent 60%);}
+  .time{font-variant-numeric:tabular-nums;font-size:clamp(28px,7vw,44px);font-weight:900;color:#065f46}
+  .controls{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{background: var(--card); color:#064e3b;border:0;border-radius:14px;padding:12px 16px;font-weight:800;cursor:pointer;box-shadow: var(--shadow);}
+  .btn:active{ box-shadow: var(--shadow-inset); }
+  .btn.primary{ background:linear-gradient(180deg,#d1fae5,#a7f3d0); color:#064e3b; }
+  .btn.warn{ background:linear-gradient(180deg,#fef3c7,#fde68a); color:#7c2d12; }
+  .btn.danger{ background:linear-gradient(180deg,#fee2e2,#fecaca); color:#7f1d1d; }
+  .list{display:flex;flex-direction:column;gap:10px}
+  .item{padding:12px;border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
+  footer{margin-top:20px;color:#0f766e;text-align:center;font-size:12px}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div style="display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center">
+      <img src="./assets/favicon.svg" alt="Aliento de Vida" width="42" height="42" style="border-radius:12px;box-shadow:var(--shadow)">
+      <div>
+        <h1>Aliento de Vida</h1>
+        <div class="tiny muted">Meditación guiada · 5/7/10 min · Nuevo Pacto y gracia</div>
+      </div>
+    </div>
+    <div class="pill">
+      <button id="btnModo" title="Alternar voz">Modo voz: activo</button>
+      <button id="btnDur" title="Cambiar duración">5:00</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="list">
+      <div class="item">
+        <div class="tiny muted">Consejo</div>
+        Toca <strong>Iniciar</strong> para permitir voz en iPhone/iPad (requisito del navegador).
+      </div>
+      <div class="item">
+        <div class="tiny muted">Referencia del día</div>
+        <div id="refText" style="font-weight:700;color:#065f46">Hebreos 10:12–14</div>
+      </div>
+    </div>
+
+    <div class="timer">
+      <div class="circle"><div class="ring" aria-hidden="true"></div><div id="clock" class="time">05:00</div></div>
+      <div class="controls">
+        <button id="btnStart" class="btn primary">▶︎ Iniciar</button>
+        <button id="btnStop" class="btn danger">⏹ Detener</button>
+      </div>
+    </div>
+    <div class="tiny muted" style="margin-top:8px">Respiración 4-2-6 · Lectura · Reflexión · Declaraciones · Oración</div>
+  </section>
+
+  <section class="card">
+    <h3 style="margin:0 0 6px 0;color:#065f46">Notas rápidas</h3>
+    <textarea id="notes" placeholder="Escribe lo que percibiste hoy…" style="width:100%;min-height:110px;border:0;border-radius:16px;padding:12px;background:var(--card);box-shadow:var(--shadow);outline:none"></textarea>
+    <div class="controls" style="margin-top:8px">
+      <button id="btnSave" class="btn">💾 Guardar</button>
+      <span id="saveHint" class="tiny muted" role="status"></span>
+    </div>
+  </section>
+
+  <footer>Hecho para enfocar la fe en la obra consumada de Cristo.</footer>
+</div>
+
+<script>
+(()=>{
+  const $ = s=>document.querySelector(s);
+  const DURATIONS = { 300: "5:00", 420: "7:00", 600: "10:00" };
+  let total = 300, remaining = 300, timer = null, playing = false, cancelled = false;
+  let voice = null, voiceEnabled = true;
+
+  const refs = ["Hebreos 10:12-14","Romanos 8:1-2","Efesios 2:8-9","Colosenses 2:9-10","2 Corintios 5:17-21"];
+  $("#refText").textContent = refs[new Date().getDay() % refs.length];
+
+  function buildSeq(seconds){
+    const base = [
+      ["Bienvenido. Respira profundo. Este momento es para descansar en lo que Cristo ya hizo por ti.",2000],
+      ["Coloca una mano en el pecho. Al exhalar, suelta toda autoexigencia.",3000],
+      ["Vamos a respirar juntos. Inhala cuatro; retén dos; exhala seis.",2000],
+      ["Inhala: uno, dos, tres, cuatro. Retén: uno, dos. Exhala: uno, dos, tres, cuatro, cinco, seis.",5000],
+      ["Inhala: uno, dos, tres, cuatro. Retén: uno, dos. Exhala: uno, dos, tres, cuatro, cinco, seis.",5000],
+      ["Inhala: uno, dos, tres, cuatro. Retén: uno, dos. Exhala: uno, dos, tres, cuatro, cinco, seis.",6000],
+      ["::silencio",5000],
+      ["Escucha la Escritura: Hebreos diez, doce al catorce.",1500],
+      ["Cristo ofreció una sola ofrenda para siempre, y se sentó a la diestra de Dios.",4000],
+      ["Con esa única ofrenda nos hizo perfectos para siempre a los santificados.",4000],
+      ["Deja que esta verdad descanse en ti: no caminas hacia la aceptación; caminas desde ella.",6000],
+      ["::silencio",8000],
+      ["Pregunta en tu corazón: Si esto ya es verdad, ¿qué carga suelto ahora mismo en las manos del Padre?",7000],
+      ["::silencio",10000],
+      ["Imagina que te sientas a la mesa de la gracia. Jesús te sirve paz y descanso.",6000],
+      ["Respira y recibe: paz para la mente; descanso para el alma.",6000],
+      ["::silencio",8000],
+      ["Repite en tu interior: En Cristo, no hay condenación para mí.",4000],
+      ["Fui hecho justo por su gracia; no por mis obras.",4000],
+      ["Estoy completo en Él; hoy camino en reposo.",4000],
+      ["La fe del Hijo sostiene mi corazón y guía mis pasos.",5000],
+      ["::silencio",6000],
+      ["Escucha también: Romanos ocho, uno y dos.",1500],
+      ["Ninguna condenación hay para los que están en Cristo Jesús; la ley del Espíritu de vida me libró.",6000],
+      ["::silencio",6000],
+      ["Ahora agradece: Gracias, Padre, por tu amor perfecto y tu don inmerecido.",5000],
+      ["Gracias por tu Espíritu en mí, recordándome lo que ya cumpliste en Jesús.",5000],
+      ["::silencio",6000],
+      ["Oramos: Padre, recibo tu paz. Hoy vivo desde tu aceptación, no hacia ella. En el nombre de Jesús, amén.",8000],
+      ["Permanece unos segundos respirando suave. Este reposo está disponible en cualquier momento del día.",8000],
+      ["::silencio",8000]
+    ];
+    if(seconds > 300){ base.push(["::silencio", (seconds-300)*1000]); }
+    return base;
+  }
+  let seq = buildSeq(300);
+
+  function pickVoice(){
+    const vs = speechSynthesis.getVoices();
+    voice = vs.find(v=>/es|spa/i.test(v.lang) && /female|mujer|Conchita|Lucia|Monica|Paulina|Camila/i.test(v.name)) || vs.find(v=>/es|spa/i.test(v.lang));
+  }
+  if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+
+  function fmt(){ const m=String(Math.floor(remaining/60)).padStart(2,'0'); const s=String(remaining%60).padStart(2,'0'); $("#clock").textContent = m+":"+s; }
+  function startTimer(){ if(timer) return; timer = setInterval(()=>{ remaining--; fmt(); if(remaining<=0){ stopAll(); chime(); } },1000); }
+  function stopAll(){ if(timer){ clearInterval(timer); timer=null; } remaining = total; fmt(); cancelled = true; playing = false; if('speechSynthesis' in window) speechSynthesis.cancel(); $("#btnStart").textContent = "▶︎ Iniciar"; }
+  function chime(){ if(!voiceEnabled) return; const u = new SpeechSynthesisUtterance("Meditación completada. Descansa en la gracia de Cristo."); if(voice) u.voice = voice; u.lang = (voice?.lang||"es-ES"); speechSynthesis.speak(u); }
+  function speak(text, done){ if(!voiceEnabled || text==="::silencio"){ setTimeout(done,0); return; } const u=new SpeechSynthesisUtterance(text); if(voice) u.voice=voice; u.rate=.98; u.pitch=1.05; u.lang=(voice?.lang||"es-ES"); u.onend=done; speechSynthesis.speak(u); }
+  function run(i=0){ if(cancelled || i>=seq.length){ playing=false; return; } const [t,p]=seq[i]; speak(t, ()=>{ setTimeout(()=>run(i+1), p); }); }
+
+  $("#btnStart").addEventListener("click", ()=>{ if(playing){ stopAll(); return; } cancelled=false; playing=true; $("#btnStart").textContent="⏹ Detener"; if('speechSynthesis' in window) speechSynthesis.cancel(); run(0); startTimer(); });
+  $("#btnStop").addEventListener("click", stopAll);
+  $("#btnModo").addEventListener("click", ()=>{ voiceEnabled = !voiceEnabled; $("#btnModo").textContent = voiceEnabled ? "Modo voz: activo" : "Modo voz: silencioso"; if(!voiceEnabled && 'speechSynthesis' in window) speechSynthesis.cancel(); });
+  $("#btnDur").addEventListener("click", ()=>{ const keys = Object.keys(DURATIONS).map(k=>parseInt(k,10)); const next = keys[(keys.indexOf(total)+1)%keys.length]; total = remaining = next; seq = buildSeq(next); $("#btnDur").textContent = DURATIONS[next]; fmt(); });
+  const key = "aliento_de_vida_notes"; $("#notes").value = localStorage.getItem(key)||""; $("#btnSave").addEventListener("click", ()=>{ localStorage.setItem(key, $("#notes").value); $("#saveHint").textContent="Notas guardadas ✓"; setTimeout(()=>$("#saveHint").textContent="",1200); });
+  fmt();
+})();
+</script>
+</body>
+</html>
